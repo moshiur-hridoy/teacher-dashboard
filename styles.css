@@ -1784,6 +1784,7 @@ body {
 .confirm-btn {
   flex: 1;
   height: 36px;
+  padding: 0 16px;
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 500;
