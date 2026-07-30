@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassroomOS - Batch Details</title>
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="logo-area">
+          <div class="logo-mark">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6.17314 0.7612C7.3864 0.258686 8.6868 0 10 0V5C9.34337 5 8.6932 5.12931 8.08657 5.38063C7.47994 5.63189 6.92874 6.00017 6.46446 6.46446C6.00017 6.92874 5.63189 7.47994 5.38063 8.08657C5.12931 8.6932 5 9.34337 5 10H0C0 8.6868 0.258686 7.3864 0.7612 6.17314C1.26377 4.95989 2.00034 3.85754 2.92891 2.92891C3.85754 2.00034 4.95989 1.26377 6.17314 0.7612Z" fill="#0A0A0A"/>
+              <path d="M0 10C0 11.3132 0.258686 12.6136 0.7612 13.8269C1.26377 15.0401 2.00034 16.1425 2.92891 17.0711C3.85754 17.9997 4.95989 18.7362 6.17314 19.2388C7.3864 19.7413 8.6868 20 10 20C11.3132 20 12.6136 19.7413 13.8269 19.2388C15.0401 18.7362 16.1425 17.9997 17.0711 17.0711C17.9997 16.1425 18.7362 15.0401 19.2388 13.8269C19.7413 12.6136 20 11.3132 20 10H15C15 10.6566 14.8707 11.3068 14.6194 11.9134C14.3681 12.5201 13.9998 13.0713 13.5355 13.5355C13.0713 13.9998 12.5201 14.3681 11.9134 14.6194C11.3068 14.8707 10.6566 15 10 15C9.34337 15 8.6932 14.8707 8.08657 14.6194C7.47994 14.3681 6.92874 13.9998 6.46446 13.5355C6.00017 13.0713 5.63189 12.5201 5.38063 11.9134C5.12931 11.3068 5 10.6566 5 10H0Z" fill="#0A0A0A"/>
+              <path d="M10.0001 6.81818C8.24279 6.81818 6.81824 8.24273 6.81824 10H13.1819C13.1819 8.24273 11.7573 6.81818 10.0001 6.81818Z" fill="#0A0A0A"/>
+              <path d="M10.0001 13.1818C8.24279 13.1818 6.81824 11.7573 6.81824 10H13.1819C13.1819 11.7573 11.7573 13.1818 10.0001 13.1818Z" fill="#0A0A0A"/>
+            </svg>
+          </div>
+          <span class="logo-text">ClassroomOS</span>
+        </div>
+      </div>
+
+      <div class="search-container">
+        <input type="text" id="class-search" placeholder="Search">
+        <i data-lucide="search" class="search-icon"></i>
+      </div>
+
+      <div class="header-controls">
+        <div class="dropdown-control" id="branch-select">
+          <span class="dropdown-label">Mirpur</span>
+          <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+          <div class="dropdown-menu">
+            <div class="dropdown-option active">Mirpur</div>
+            <div class="dropdown-option">Uttara</div>
+            <div class="dropdown-option">Gulshan</div>
+          </div>
+        </div>
+        <div class="dropdown-control" id="status-select">
+          <span class="status-prefix">Status:</span>
+          <span class="status-value-group">
+            <span class="status-dot"></span>
+            <span class="dropdown-label status-value">Active</span>
+            <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+          </span>
+          <div class="dropdown-menu">
+            <div class="dropdown-option active" data-status="active"><span class="status-dot active"></span>Active</div>
+            <div class="dropdown-option" data-status="away"><span class="status-dot away"></span>Away</div>
+            <div class="dropdown-option" data-status="offline"><span class="status-dot offline"></span>Offline</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- APP BODY -->
+    <div class="app-body">
+      <!-- LEFT RIBBON -->
+      <aside class="left-sidebar">
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <a href="./index.html" class="nav-item" data-tab="dashboard" title="Dashboard">
+              <i data-lucide="layout-dashboard"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="search" title="Search">
+              <i data-lucide="search"></i>
+            </a>
+          </div>
+          <div class="nav-divider"></div>
+          <div class="nav-group">
+            <a href="#" class="nav-item active" data-tab="classes" title="Classes">
+              <i data-lucide="ticket"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="batches" title="Batches">
+              <i data-lucide="users"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="groups" title="Groups">
+              <i data-lucide="users-round"></i>
+            </a>
+          </div>
+          <div class="nav-divider"></div>
+          <div class="nav-group">
+            <a href="#" class="nav-item" data-tab="tasks" title="Tasks">
+              <i data-lucide="list-todo"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="students" title="Students">
+              <i data-lucide="book-user"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="reports" title="Reports">
+              <i data-lucide="bar-chart-3"></i>
+            </a>
+          </div>
+        </nav>
+        <div class="sidebar-bottom">
+          <a href="#" class="nav-item" title="Toggle sidebar">
+            <i data-lucide="panel-left-dashed"></i>
+          </a>
+          <a href="#" class="nav-item" title="Settings">
+            <i data-lucide="settings"></i>
+          </a>
+          <div class="avatar-container">
+            <img src="./assets/avatar.png" alt="User Avatar" class="user-avatar">
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN PANEL -->
+      <div class="main-container">
+        <!-- BATCH HEADER -->
+        <header class="batch-header">
+          <button class="back-btn" id="back-btn" title="Back to dashboard">
+            <i data-lucide="arrow-left"></i>
+          </button>
+          <div class="batch-title-group">
+            <h1 class="batch-title">Spoken English — Junior</h1>
+            <div class="batch-header-meta">
+              <span class="meta-item time"><i data-lucide="clock"></i>10:00 AM</span>
+              <span class="meta-item"><i data-lucide="list-checks"></i>Class 11</span>
+              <span class="meta-item"><i data-lucide="book-open"></i>Spoken English — Junior</span>
+              <span class="meta-item"><i data-lucide="graduation-cap"></i>Spoken English — Junior</span>
+            </div>
+          </div>
+          <button class="whatsapp-btn batch-whatsapp" id="batch-whatsapp-btn">
+            <i data-lucide="message-circle"></i>
+            Open WhatsApp
+          </button>
+          <div class="batch-time-block">
+            <span class="batch-time-now" id="live-clock">2:18:24 PM</span>
+            <span class="batch-time-sub">Class at 4:00 PM</span>
+          </div>
+        </header>
+
+        <!-- TABS BAR -->
+        <nav class="tabs-bar">
+          <button class="tab-item active" data-tab="routine">
+            <i data-lucide="ticket"></i>
+            Attendance &amp; Routine
+          </button>
+          <button class="tab-item" data-tab="assessment">
+            <i data-lucide="list-todo"></i>
+            Assessment
+          </button>
+          <div class="tab-divider"></div>
+          <button class="tab-item" data-tab="reports">
+            <i data-lucide="chart-line"></i>
+            Student Reports
+          </button>
+        </nav>
+
+        <!-- TOOLBAR -->
+        <div class="batch-toolbar">
+          <div class="toolbar-left">
+            <div class="search-students">
+              <input type="text" id="student-search" placeholder="Search students">
+              <i data-lucide="search" class="search-icon"></i>
+            </div>
+            <button class="filter-checkbox" id="low-attendance-toggle" aria-pressed="false">
+              <span class="filter-checkbox-box"><i data-lucide="check"></i></span>
+              Low Attendance
+            </button>
+          </div>
+          <button class="manage-today-btn" id="manage-today-btn">Manage Today's Class</button>
+        </div>
+
+        <!-- ROUTINE GRID -->
+        <div class="routine-scroll" id="routine-scroll">
+          <div class="routine-table" id="routine-table">
+            <!-- Rendered by batch.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT RIBBON (UTILITIES) -->
+      <aside class="right-sidebar">
+        <button class="utility-btn" title="Calling">
+          <i data-lucide="phone-call"></i>
+        </button>
+        <button class="utility-btn" title="Messages">
+          <i data-lucide="message-square-dot"></i>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- CLASS MANAGEMENT MODAL (Take Attendance) — shared with dashboard -->
+  <div class="modal-overlay" id="class-modal" hidden>
+    <div class="modal-window">
+      <!-- MODAL SIDEBAR -->
+      <aside class="modal-sidebar">
+        <div class="panel">
+          <h3 class="panel-title">Class Details</h3>
+          <div class="panel-content details-list">
+            <div class="detail-row">
+              <span class="detail-label">Class</span>
+              <span class="detail-value">Class 18 of 24</span>
+            </div>
+            <div class="detail-divider"></div>
+            <div class="detail-row">
+              <span class="detail-label">Lesson</span>
+              <span class="detail-value">Presentation Skills</span>
+            </div>
+            <div class="detail-divider"></div>
+            <div class="detail-row">
+              <span class="detail-label">Date</span>
+              <span class="detail-value">Thu, 23 Jul 2026</span>
+            </div>
+            <div class="detail-divider"></div>
+            <div class="detail-row">
+              <span class="detail-label">Time</span>
+              <span class="detail-value">4:00 PM - 60 min</span>
+            </div>
+            <div class="detail-divider"></div>
+            <div class="detail-row">
+              <span class="detail-label">Batch</span>
+              <span class="detail-value">Batch U-42</span>
+            </div>
+            <div class="detail-divider"></div>
+            <div class="detail-row detail-row-teacher">
+              <span class="detail-label">Assigned teacher</span>
+              <span class="detail-value detail-value-strong">Sabbir Hasan</span>
+            </div>
+            <button class="whatsapp-btn" id="whatsapp-btn">
+              <i data-lucide="message-circle"></i>
+              Open batch WhatsApp
+            </button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">Class Resources</h3>
+          <div class="panel-content resources-list">
+            <div class="resource-row">
+              <div class="resource-info">
+                <span class="resource-name">Lecture slides.pdf</span>
+                <span class="resource-desc">Motion &amp; Forces — Problem Set · 18 slides</span>
+              </div>
+              <button class="resource-action" title="Download" data-resource="Lecture slides.pdf">
+                <i data-lucide="download"></i>
+              </button>
+            </div>
+            <div class="resource-row">
+              <div class="resource-info">
+                <span class="resource-name">Workbook.pdf</span>
+                <span class="resource-desc">Printable handout</span>
+              </div>
+              <button class="resource-action" title="Print" data-resource="Workbook.pdf">
+                <i data-lucide="printer"></i>
+              </button>
+            </div>
+            <div class="resource-row">
+              <div class="resource-info">
+                <span class="resource-name">Lecture sheet.pptx</span>
+                <span class="resource-desc">PDF - for students</span>
+              </div>
+              <button class="resource-action" title="Download" data-resource="Lecture sheet.pptx">
+                <i data-lucide="download"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">Assessment's - This Class</h3>
+          <p class="assessment-empty">No assessment linked to this class.</p>
+        </div>
+      </aside>
+
+      <!-- MODAL MAIN (ATTENDANCE) -->
+      <div class="modal-main locked" id="modal-main">
+        <header class="attendance-header">
+          <div class="attendance-title-group">
+            <h2 class="attendance-title">Attendance</h2>
+            <div class="attendance-subtitle">
+              <span class="marked-counter" id="marked-counter">0 / 24 marked</span>
+              <span class="att-chip present" id="present-chip">0 Present</span>
+              <span class="att-chip absent" id="absent-chip">0 Absent</span>
+              <span class="save-status" id="save-status"></span>
+            </div>
+          </div>
+          <button class="att-btn mark-all-btn" id="mark-all-btn">Mark all present</button>
+          <button class="modal-close-btn" id="attendance-close-btn" title="Close">
+            <i data-lucide="x"></i>
+          </button>
+        </header>
+
+        <div class="students-list" id="students-list">
+          <!-- Student rows rendered by app.js -->
+        </div>
+
+        <!-- CONFIRM OVERLAY (warning shown first) -->
+        <div class="confirm-overlay" id="confirm-overlay">
+          <div class="confirm-card">
+            <button class="confirm-x" id="confirm-close-btn" title="Close">
+              <i data-lucide="x"></i>
+            </button>
+            <div class="confirm-texts">
+              <h3 class="confirm-heading">Confirm you're conducting this class</h3>
+              <p class="confirm-description">Attendance unlocks once you confirm. This records that you conducted the class.</p>
+            </div>
+            <button class="confirm-checkbox-card" id="confirm-check-card" aria-pressed="false">
+              <span class="custom-checkbox" id="custom-checkbox">
+                <i data-lucide="check"></i>
+              </span>
+              <span class="checkbox-label">I confirm I'm conducting this class today — Class 18 of 24 · Presentation Skills · Thu, 23 Jul 2026 · 4:00 PM</span>
+            </button>
+            <div class="confirm-actions">
+              <button class="confirm-btn cancel" id="confirm-cancel-btn">Cancel</button>
+              <button class="confirm-btn primary" id="confirm-start-btn" disabled>Confirm &amp; start class</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Note tooltip (follows note icon hover) -->
+  <div class="note-tooltip" id="note-tooltip" hidden></div>
+
+  <!-- Interactive toast notifications container -->
+  <div id="toast-container"></div>
+
+  <!-- Shared app logic + batch page logic -->
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./batch.js"></script>
+</body>
+</html>
