@@ -127,6 +127,7 @@ function initBatchPage() {
   initNoteTooltip();
   initColumnActions();
   initTabs();
+  initReportCardModal();
 }
 
 /* ---------------- Grid rendering ---------------- */
@@ -432,8 +433,8 @@ function initReportsActions() {
     btn.addEventListener('click', () => {
       const row = btn.closest('.reports-row');
       const idx = row ? row.dataset.index : null;
-      const name = idx ? BATCH_STUDENTS[REPORTS[idx].studentIndex]?.name : '';
-      showBatchToast(`Viewing report for ${name}`);
+      const studentIndex = idx ? REPORTS[idx].studentIndex : null;
+      if (studentIndex != null) openReportCardModal(studentIndex);
     });
   });
 
@@ -624,10 +625,16 @@ function initQuickView() {
   const generateBtn = document.getElementById('sv-generate-btn');
   if (generateBtn) {
     generateBtn.addEventListener('click', () => {
-      showBatchToast('Generating report card…');
+      if (currentOverviewStudentIndex != null) {
+        openReportCardModal(currentOverviewStudentIndex);
+      } else {
+        showBatchToast('Please select a student first');
+      }
     });
   }
 }
+
+let currentOverviewStudentIndex = null;
 
 const OVERVIEW_ASSESSMENTS = [
   { date: '23 Jun', title: 'Speaking Test', score: 30, max: 35 },
@@ -639,6 +646,8 @@ const OVERVIEW_ASSESSMENTS = [
 function openStudentOverview(studentIndex) {
   const student = BATCH_STUDENTS[studentIndex];
   if (!student) return;
+
+  currentOverviewStudentIndex = studentIndex;
 
   document.getElementById('sv-name').textContent = student.name;
   document.getElementById('sv-sid').textContent = student.sid;
@@ -667,6 +676,7 @@ function closeStudentOverview() {
     panel.classList.remove('open');
     panel.hidden = true;
   }
+  currentOverviewStudentIndex = null;
 }
 
 function getAttendanceRate(studentIndex) {
@@ -760,6 +770,191 @@ function initTabs() {
       }
     });
   });
+}
+
+/* ---------------- Student Report Card Modal ---------------- */
+
+const FEEDBACK_SAMPLES = [
+  { date: '25 Jun', cls: 'Class 6', text: 'Well-prepared and confident in the presentation' },
+  { date: '25 Jun', cls: 'Class 6', text: 'Active participation and good teamwork today' },
+  { date: '25 Jun', cls: 'Class 6', text: 'Needs more practice with pronunciation drills' }
+];
+
+const AI_REMARK_TEMPLATES = {
+  excellent: [
+    'Ava is an outstanding student. She participates actively in class, completes homework on time, and demonstrates strong communication skills. Keep up the excellent work!',
+    'Ava shows remarkable progress. Her confidence in speaking has improved significantly, and she helps peers during group activities.'
+  ],
+  good: [
+    'Ava is doing well overall. She attends class regularly and shows steady improvement. Focusing more on vocabulary building will help her reach the next level.',
+    'Ava is a consistent learner. With a bit more practice in pronunciation, she can achieve even better results.'
+  ],
+  needsWork: [
+    'Ava has potential but needs to work on attendance and homework completion. Regular practice at home will greatly improve her confidence and fluency.',
+    'Ava needs additional support in speaking activities. Encouraging more participation in class discussions will help her progress.'
+  ]
+};
+
+let currentReportStudentIndex = null;
+
+function initReportCardModal() {
+  const modal = document.getElementById('report-card-modal');
+  const closeBtn = document.getElementById('report-card-close');
+  const cancelBtn = document.getElementById('rc-cancel-btn');
+  const generateBtn = document.getElementById('rc-generate-btn');
+  const aiBtn = document.getElementById('rc-ai-btn');
+  const remarkArea = document.getElementById('rc-remark');
+
+  if (!modal) return;
+
+  closeBtn?.addEventListener('click', closeReportCardModal);
+  cancelBtn?.addEventListener('click', closeReportCardModal);
+
+  generateBtn?.addEventListener('click', () => {
+    if (currentReportStudentIndex == null) return;
+    const student = BATCH_STUDENTS[currentReportStudentIndex];
+    // Mark report as generated
+    const report = REPORTS.find(r => r.studentIndex === currentReportStudentIndex);
+    if (report) report.generated = true;
+    showBatchToast(`Report card generated for ${student.name}`);
+    closeReportCardModal();
+    // Refresh reports table to show "Generated" status and Print button
+    const table = document.getElementById('reports-table');
+    if (table) {
+      table.innerHTML = '';
+      table.dataset.rendered = 'false';
+      renderReports();
+    }
+  });
+
+  aiBtn?.addEventListener('click', () => {
+    if (currentReportStudentIndex == null) return;
+    const remark = generateAIRemark(currentReportStudentIndex);
+    remarkArea.value = remark;
+    showBatchToast('AI remark generated');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeReportCardModal();
+  });
+}
+
+function openReportCardModal(studentIndex) {
+  const modal = document.getElementById('report-card-modal');
+  if (!modal) return;
+
+  currentReportStudentIndex = studentIndex;
+  populateReportCard(studentIndex);
+  modal.hidden = false;
+  lucide.createIcons();
+}
+
+function closeReportCardModal() {
+  const modal = document.getElementById('report-card-modal');
+  if (modal) modal.hidden = true;
+  currentReportStudentIndex = null;
+}
+
+function populateReportCard(studentIndex) {
+  const student = BATCH_STUDENTS[studentIndex];
+  if (!student) return;
+
+  // Student info
+  document.getElementById('rc-student-name').textContent = student.name;
+  document.getElementById('rc-student-detail').innerHTML =
+    `ID: ${student.sid} <span class="report-card-dot"></span> Class: 6A <span class="report-card-dot"></span> Spoken English — Junior <span class="report-card-dot"></span> Batch: U-42`;
+
+  // Attendance summary from real routine data
+  const attendancePct = getAttendanceRate(studentIndex);
+  const absentCount = getAbsentCount(studentIndex);
+  const totalClasses = CLASSES.filter(c => !c.empty).length;
+  const presentCount = totalClasses - absentCount;
+
+  document.getElementById('rc-attendance').textContent = `${attendancePct}%`;
+  document.getElementById('rc-present').textContent = presentCount;
+  document.getElementById('rc-absent').textContent = absentCount;
+  document.getElementById('rc-classes').textContent = totalClasses;
+  document.getElementById('rc-homework').textContent = '0%';
+
+  // Assessment rows
+  const rowsContainer = document.getElementById('rc-assessment-rows');
+  if (rowsContainer) {
+    rowsContainer.innerHTML = generateAssessmentRows(studentIndex);
+  }
+
+  // Feedback timeline
+  renderReportTimeline(studentIndex);
+
+  // Remark
+  document.getElementById('rc-remark').value = '';
+}
+
+function generateAssessmentRows(studentIndex) {
+  const student = BATCH_STUDENTS[studentIndex];
+  // Deterministic per-student scores derived from their SID to keep data consistent
+  const seed = Number(student?.sid) || studentIndex;
+  const offset = (seed * 7) % 6;
+
+  const rows = [
+    { name: 'Speaking Test 1', terms: [8, 9, 10, 4] },
+    { name: 'Written Test 1', terms: [11, 10, 10, 35] },
+    { name: 'Speaking Test 1', terms: [8, 10, 9, 4] }
+  ];
+
+  // Vary scores slightly per student while keeping totals coherent
+  const adjusted = rows.map(r => {
+    const terms = r.terms.map(t => Math.max(0, t - (offset % 3)));
+    const total = terms.reduce((a, b) => a + b, 0);
+    const max = r.name.includes('Test 1') && r.name.includes('Written') ? 85 : 35;
+    const maxTerms = r.name.includes('Written') ? [15, 15, 15, 40] : [10, 10, 10, 5];
+    return { name: r.name, terms, maxTerms, total, max };
+  });
+
+  return adjusted.map(r => `
+    <div class="report-card-tr">
+      <div class="report-card-td rc-col-assessment">${r.name}</div>
+      ${r.terms.map((t, i) => `<div class="report-card-td">${t}/${r.maxTerms[i]}</div>`).join('')}
+      <div class="report-card-td">${r.total}/${r.max}</div>
+    </div>
+  `).join('');
+}
+
+function renderReportTimeline(studentIndex) {
+  const container = document.getElementById('rc-timeline');
+  if (!container) return;
+
+  // Use cell notes as real feedback when available, otherwise fall back to samples
+  const notes = [];
+  CLASSES.forEach(cls => {
+    if (cls.empty) return;
+    const noteText = CELL_NOTES[`${cls.n}-${studentIndex}`];
+    if (noteText) {
+      notes.push({ date: cls.title.split(' • ')[1] || '25 Jun', cls: `Class ${cls.n}`, text: noteText });
+    }
+  });
+
+  const items = notes.length > 0 ? notes.slice(0, 3) : FEEDBACK_SAMPLES;
+
+  container.innerHTML = items.map((item, i) => `
+    ${i > 0 ? '<div class="report-card-timeline-divider"></div>' : ''}
+    <div class="report-card-timeline-item">
+      <div class="report-card-timeline-dot"></div>
+      <div class="report-card-timeline-content">
+        <p class="report-card-timeline-date">${item.date} <span class="report-card-dot"></span> ${item.cls}</p>
+        <p class="report-card-timeline-text">${item.text}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function generateAIRemark(studentIndex) {
+  const attendancePct = getAttendanceRate(studentIndex);
+  const absentCount = getAbsentCount(studentIndex);
+  const type = attendancePct >= 90 ? 'excellent' : attendancePct >= 75 ? 'good' : 'needsWork';
+  const templates = AI_REMARK_TEMPLATES[type];
+  const template = templates[studentIndex % templates.length];
+  const name = BATCH_STUDENTS[studentIndex]?.name || 'Student';
+  return template.replace(/Ava/g, name.split(' ')[0]);
 }
 
 // Local toast helper (uses the shared container if available)

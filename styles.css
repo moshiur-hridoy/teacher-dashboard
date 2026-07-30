@@ -3948,3 +3948,520 @@ body {
 .sv-generate-btn:hover {
   background-color: #1f2937;
 }
+
+/* ================= STUDENT REPORT CARD MODAL ================= */
+
+.report-card-overlay {
+  padding: 24px;
+}
+
+.report-card-overlay[hidden] {
+  display: none;
+}
+
+.report-card-window {
+  width: 100%;
+  max-width: 615px;
+  max-height: calc(100vh - 48px);
+  background-color: #ffffff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.report-card-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  position: relative;
+}
+
+.report-card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+  z-index: 5;
+  transition: color 0.15s;
+}
+
+.report-card-close:hover {
+  color: var(--text-primary);
+}
+
+.report-card-close i,
+.report-card-close svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.5px;
+}
+
+.report-card-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header */
+.report-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.report-card-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.report-card-school {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 28px;
+  color: var(--text-primary);
+}
+
+.report-card-branch,
+.report-card-type {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  color: var(--text-secondary);
+}
+
+.report-card-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.report-card-period {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-primary);
+}
+
+.report-card-dot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.5;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+
+/* Divider */
+.report-card-divider {
+  height: 1px;
+  background-color: var(--border-card);
+  width: 100%;
+}
+
+/* Student info */
+.report-card-student {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-card-student-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+
+.report-card-student-detail {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.report-card-student-detail .report-card-dot {
+  opacity: 1;
+  background-color: var(--text-secondary);
+}
+
+/* Section */
+.report-card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-card-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.report-card-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+
+.report-card-section-sub {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-meta);
+}
+
+/* Attendance cards */
+.report-card-attendance-cards {
+  display: flex;
+  gap: 8px;
+}
+
+.report-card-att-card {
+  flex: 1 1 0;
+  min-width: 0;
+  background-color: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.report-card-att-value {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--headline);
+}
+
+.report-card-att-label {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  color: var(--text-secondary);
+}
+
+/* Assessments table */
+.report-card-table-wrap {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.report-card-table {
+  width: 100%;
+  min-width: max-content;
+  display: flex;
+  flex-direction: column;
+}
+
+.report-card-table-header,
+.report-card-tr {
+  display: flex;
+  width: 100%;
+}
+
+.report-card-table-header {
+  background-color: #f7f7f8;
+}
+
+.report-card-th,
+.report-card-td {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 12px;
+  font-size: 11px;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.report-card-th {
+  font-weight: 400;
+  color: rgba(15, 19, 36, 0.6);
+  height: 28px;
+}
+
+.report-card-td {
+  font-weight: 400;
+  color: var(--text-secondary);
+  min-height: 28px;
+}
+
+.report-card-tr:last-child .report-card-td {
+  border-bottom: none;
+}
+
+.rc-col-assessment {
+  flex: 2.5 1 0;
+  justify-content: flex-start;
+  text-align: left;
+  border-right: 1px solid var(--border-primary);
+}
+
+.report-card-table-header .rc-col-assessment {
+  color: rgba(15, 19, 36, 0.6);
+}
+
+.report-card-td.rc-col-assessment {
+  color: var(--text-primary);
+}
+
+/* Timeline */
+.report-card-timeline {
+  position: relative;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-card-timeline::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 9px;
+  bottom: 20px;
+  width: 1px;
+  background-color: var(--border-card);
+}
+
+.report-card-timeline-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.report-card-timeline-dot {
+  position: absolute;
+  left: -23.5px;
+  top: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 32px;
+  background-color: #70a594;
+}
+
+.report-card-timeline-date {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.report-card-timeline-text {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+
+.report-card-timeline-divider {
+  height: 1px;
+  background-color: var(--border-card);
+  width: 100%;
+}
+
+/* Teacher remark */
+.report-card-remark-section .report-card-section-header {
+  gap: 4px;
+  justify-content: flex-start;
+}
+
+.report-card-remark-optional {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-meta);
+}
+
+.report-card-textarea {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  min-height: 94px;
+  display: flex;
+  flex-direction: column;
+}
+
+.report-card-textarea textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 60px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-primary);
+  background: transparent;
+  font-family: var(--font-family);
+}
+
+.report-card-textarea textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.report-card-ai-chip {
+  position: absolute;
+  bottom: 11px;
+  right: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #faf5ff;
+  border: 1px solid var(--purple-light);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  color: #9333ea;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.report-card-ai-chip:hover {
+  background-color: #f3e8ff;
+}
+
+.report-card-ai-chip i,
+.report-card-ai-chip svg {
+  width: 14px;
+  height: 14px;
+  color: #9333ea;
+}
+
+/* Signatures */
+.report-card-signatures {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.report-card-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  min-width: 98px;
+}
+
+.report-card-signature-line {
+  width: 100%;
+  height: 1px;
+  background-color: var(--text-primary);
+}
+
+.report-card-signature-role {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--text-primary);
+}
+
+.report-card-signature-name {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  color: var(--text-secondary);
+}
+
+/* Footer */
+.report-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border-primary);
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+
+.report-card-btn {
+  height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.report-card-btn.secondary {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: var(--border-primary);
+}
+
+.report-card-btn.secondary:hover {
+  background-color: var(--bg-secondary);
+}
+
+.report-card-btn.primary {
+  background-color: var(--nav-bg);
+  color: #ffffff;
+  border-color: var(--nav-bg);
+}
+
+.report-card-btn.primary:hover {
+  background-color: #1f2937;
+}
+
+@media (max-width: 768px) {
+  .report-card-attendance-cards {
+    flex-wrap: wrap;
+  }
+
+  .report-card-att-card {
+    flex: 1 1 calc(33.333% - 6px);
+  }
+
+  .report-card-table-wrap {
+    overflow-x: auto;
+  }
+}

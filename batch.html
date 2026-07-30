@@ -442,6 +442,171 @@
   <!-- Note tooltip (follows note icon hover) -->
   <div class="note-tooltip" id="note-tooltip" hidden></div>
 
+  <!-- STUDENT REPORT CARD MODAL -->
+  <div class="modal-overlay report-card-overlay" id="report-card-modal" hidden>
+    <div class="report-card-window">
+      <div class="report-card-body">
+        <button class="report-card-close" id="report-card-close" title="Close">
+          <i data-lucide="x"></i>
+        </button>
+
+        <div class="report-card-sheet">
+          <!-- Header -->
+          <div class="report-card-header">
+            <div class="report-card-brand">
+              <h2 class="report-card-school">10 Minute School</h2>
+              <p class="report-card-branch">ClassroomOS <span class="report-card-dot"></span> English Center — Uttara Branch</p>
+            </div>
+            <div class="report-card-meta">
+              <p class="report-card-period">14 Jun – 14 Jul</p>
+              <p class="report-card-type">Progress Report <span class="report-card-dot"></span> draft preview</p>
+            </div>
+          </div>
+
+          <div class="report-card-divider"></div>
+
+          <!-- Student info -->
+          <div class="report-card-student">
+            <p class="report-card-student-name" id="rc-student-name">Ava Johnson</p>
+            <p class="report-card-student-detail" id="rc-student-detail">ID: 2048 <span class="report-card-dot"></span> Class: 6A <span class="report-card-dot"></span> Spoken English — Junior <span class="report-card-dot"></span> Batch: U-42</p>
+          </div>
+
+          <!-- Attendance -->
+          <div class="report-card-section">
+            <div class="report-card-section-header">
+              <h3 class="report-card-section-title">Attendance summary</h3>
+              <span class="report-card-section-sub">Last 30 days</span>
+            </div>
+            <div class="report-card-attendance-cards">
+              <div class="report-card-att-card">
+                <span class="report-card-att-value" id="rc-attendance">86%</span>
+                <span class="report-card-att-label">Attendance</span>
+              </div>
+              <div class="report-card-att-card">
+                <span class="report-card-att-value" id="rc-present">14</span>
+                <span class="report-card-att-label">Present</span>
+              </div>
+              <div class="report-card-att-card">
+                <span class="report-card-att-value" id="rc-absent">2</span>
+                <span class="report-card-att-label">Absent</span>
+              </div>
+              <div class="report-card-att-card">
+                <span class="report-card-att-value" id="rc-classes">14</span>
+                <span class="report-card-att-label">Classes</span>
+              </div>
+              <div class="report-card-att-card">
+                <span class="report-card-att-value" id="rc-homework">0%</span>
+                <span class="report-card-att-label">Homework</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assessments table -->
+          <div class="report-card-table-wrap">
+            <div class="report-card-table">
+              <div class="report-card-table-header">
+                <div class="report-card-th rc-col-assessment">Assessments</div>
+                <div class="report-card-th">Term 1</div>
+                <div class="report-card-th">Term 2</div>
+                <div class="report-card-th">Term 3</div>
+                <div class="report-card-th">Term 4</div>
+                <div class="report-card-th">Total</div>
+              </div>
+              <div class="report-card-table-body" id="rc-assessment-rows">
+                <div class="report-card-tr">
+                  <div class="report-card-td rc-col-assessment">Speaking Test 1</div>
+                  <div class="report-card-td">8/10</div>
+                  <div class="report-card-td">9/10</div>
+                  <div class="report-card-td">10/10</div>
+                  <div class="report-card-td">4/5</div>
+                  <div class="report-card-td">30/35</div>
+                </div>
+                <div class="report-card-tr">
+                  <div class="report-card-td rc-col-assessment">Written Test 1</div>
+                  <div class="report-card-td">11/15</div>
+                  <div class="report-card-td">10/15</div>
+                  <div class="report-card-td">10/15</div>
+                  <div class="report-card-td">35/40</div>
+                  <div class="report-card-td">66/85</div>
+                </div>
+                <div class="report-card-tr">
+                  <div class="report-card-td rc-col-assessment">Speaking Test 1</div>
+                  <div class="report-card-td">8/10</div>
+                  <div class="report-card-td">10/10</div>
+                  <div class="report-card-td">9/10</div>
+                  <div class="report-card-td">4/5</div>
+                  <div class="report-card-td">31/35</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily feedback timeline -->
+          <div class="report-card-section">
+            <h3 class="report-card-section-title">Daily feedback timeline</h3>
+            <div class="report-card-timeline" id="rc-timeline">
+              <div class="report-card-timeline-item">
+                <div class="report-card-timeline-dot"></div>
+                <div class="report-card-timeline-content">
+                  <p class="report-card-timeline-date">25 Jun <span class="report-card-dot"></span> Class 6</p>
+                  <p class="report-card-timeline-text">Well-prepared and confident in the presentation</p>
+                </div>
+              </div>
+              <div class="report-card-timeline-divider"></div>
+              <div class="report-card-timeline-item">
+                <div class="report-card-timeline-dot"></div>
+                <div class="report-card-timeline-content">
+                  <p class="report-card-timeline-date">25 Jun <span class="report-card-dot"></span> Class 6</p>
+                  <p class="report-card-timeline-text">Well-prepared and confident in the presentation</p>
+                </div>
+              </div>
+              <div class="report-card-timeline-item">
+                <div class="report-card-timeline-dot"></div>
+                <div class="report-card-timeline-content">
+                  <p class="report-card-timeline-date">25 Jun <span class="report-card-dot"></span> Class 6</p>
+                  <p class="report-card-timeline-text">Well-prepared and confident in the presentation</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teacher remark -->
+          <div class="report-card-section report-card-remark-section">
+            <div class="report-card-section-header">
+              <h3 class="report-card-section-title">Teacher remark</h3>
+              <span class="report-card-remark-optional">(Optional)</span>
+            </div>
+            <div class="report-card-textarea">
+              <textarea id="rc-remark" placeholder="Add any additional comments, strengths, or areas for improvement..."></textarea>
+              <button class="report-card-ai-chip" id="rc-ai-btn">
+                <i data-lucide="sparkles"></i>
+                <span>Generate with AI</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Signatures -->
+          <div class="report-card-signatures">
+            <div class="report-card-signature">
+              <div class="report-card-signature-line"></div>
+              <p class="report-card-signature-role">Class Teacher</p>
+              <p class="report-card-signature-name" id="rc-teacher-name">Tahmina Akter</p>
+            </div>
+            <div class="report-card-signature">
+              <div class="report-card-signature-line"></div>
+              <p class="report-card-signature-role">Content Lead sign-off</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-card-footer">
+        <button class="report-card-btn secondary" id="rc-cancel-btn">Cancel</button>
+        <button class="report-card-btn primary" id="rc-generate-btn">Generate Report Card</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Interactive toast notifications container -->
   <div id="toast-container"></div>
 
