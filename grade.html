@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassroomOS - Grade Assessment</title>
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="logo-area">
+          <div class="logo-mark">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6.17314 0.7612C7.3864 0.258686 8.6868 0 10 0V5C9.34337 5 8.6932 5.12931 8.08657 5.38063C7.47994 5.63189 6.92874 6.00017 6.46446 6.46446C6.00017 6.92874 5.63189 7.47994 5.38063 8.08657C5.12931 8.6932 5 9.34337 5 10H0C0 8.6868 0.258686 7.3864 0.7612 6.17314C1.26377 4.95989 2.00034 3.85754 2.92891 2.92891C3.85754 2.00034 4.95989 1.26377 6.17314 0.7612Z" fill="#0A0A0A"/>
+              <path d="M0 10C0 11.3132 0.258686 12.6136 0.7612 13.8269C1.26377 15.0401 2.00034 16.1425 2.92891 17.0711C3.85754 17.9997 4.95989 18.7362 6.17314 19.2388C7.3864 19.7413 8.6868 20 10 20C11.3132 20 12.6136 19.7413 13.8269 19.2388C15.0401 18.7362 16.1425 17.9997 17.0711 17.0711C17.9997 16.1425 18.7362 15.0401 19.2388 13.8269C19.7413 12.6136 20 11.3132 20 10H15C15 10.6566 14.8707 11.3068 14.6194 11.9134C14.3681 12.5201 13.9998 13.0713 13.5355 13.5355C13.0713 13.9998 12.5201 14.3681 11.9134 14.6194C11.3068 14.8707 10.6566 15 10 15C9.34337 15 8.6932 14.8707 8.08657 14.6194C7.47994 14.3681 6.92874 13.9998 6.46446 13.5355C6.00017 13.0713 5.63189 12.5201 5.38063 11.9134C5.12931 11.3068 5 10.6566 5 10H0Z" fill="#0A0A0A"/>
+              <path d="M10.0001 6.81818C8.24279 6.81818 6.81824 8.24273 6.81824 10H13.1819C13.1819 8.24273 11.7573 6.81818 10.0001 6.81818Z" fill="#0A0A0A"/>
+              <path d="M10.0001 13.1818C8.24279 13.1818 6.81824 11.7573 6.81824 10H13.1819C13.1819 11.7573 11.7573 13.1818 10.0001 13.1818Z" fill="#0A0A0A"/>
+            </svg>
+          </div>
+          <span class="logo-text">ClassroomOS</span>
+        </div>
+      </div>
+
+      <div class="search-container">
+        <input type="text" id="class-search" placeholder="Search">
+        <i data-lucide="search" class="search-icon"></i>
+      </div>
+
+      <div class="header-controls">
+        <div class="dropdown-control" id="branch-select">
+          <span class="dropdown-label">Mirpur</span>
+          <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+          <div class="dropdown-menu">
+            <div class="dropdown-option active">Mirpur</div>
+            <div class="dropdown-option">Uttara</div>
+            <div class="dropdown-option">Gulshan</div>
+          </div>
+        </div>
+        <div class="dropdown-control" id="status-select">
+          <span class="status-prefix">Status:</span>
+          <span class="status-value-group">
+            <span class="status-dot"></span>
+            <span class="dropdown-label status-value">Active</span>
+            <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+          </span>
+          <div class="dropdown-menu">
+            <div class="dropdown-option active" data-status="active"><span class="status-dot active"></span>Active</div>
+            <div class="dropdown-option" data-status="away"><span class="status-dot away"></span>Away</div>
+            <div class="dropdown-option" data-status="offline"><span class="status-dot offline"></span>Offline</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- APP BODY -->
+    <div class="app-body">
+      <!-- LEFT RIBBON -->
+      <aside class="left-sidebar">
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <a href="./index.html" class="nav-item" data-tab="dashboard" title="Dashboard">
+              <i data-lucide="layout-dashboard"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="search" title="Search">
+              <i data-lucide="search"></i>
+            </a>
+          </div>
+          <div class="nav-divider"></div>
+          <div class="nav-group">
+            <a href="#" class="nav-item active" data-tab="classes" title="Classes">
+              <i data-lucide="ticket"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="batches" title="Batches">
+              <i data-lucide="users"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="groups" title="Groups">
+              <i data-lucide="users-round"></i>
+            </a>
+          </div>
+          <div class="nav-divider"></div>
+          <div class="nav-group">
+            <a href="#" class="nav-item" data-tab="tasks" title="Tasks">
+              <i data-lucide="list-todo"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="students" title="Students">
+              <i data-lucide="book-user"></i>
+            </a>
+            <a href="#" class="nav-item" data-tab="reports" title="Reports">
+              <i data-lucide="bar-chart-3"></i>
+            </a>
+          </div>
+        </nav>
+        <div class="sidebar-bottom">
+          <a href="#" class="nav-item" title="Toggle sidebar">
+            <i data-lucide="panel-left-dashed"></i>
+          </a>
+          <a href="#" class="nav-item" title="Settings">
+            <i data-lucide="settings"></i>
+          </a>
+          <div class="avatar-container">
+            <img src="./assets/avatar.png" alt="User Avatar" class="user-avatar">
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN PANEL -->
+      <div class="main-container">
+        <!-- BATCH HEADER -->
+        <header class="batch-header grade-page-header">
+          <button class="back-btn" id="back-btn" title="Back to batch">
+            <i data-lucide="arrow-left"></i>
+          </button>
+          <div class="batch-title-group">
+            <h1 class="batch-title">Spoken English — Junior</h1>
+            <div class="batch-header-meta">
+              <span class="meta-item time"><i data-lucide="clock"></i>10:00 AM</span>
+              <span class="meta-item"><i data-lucide="list-checks"></i>Class 11</span>
+              <span class="meta-item"><i data-lucide="book-open"></i>Spoken English — Junior</span>
+              <span class="meta-item"><i data-lucide="graduation-cap"></i>Spoken English — Junior</span>
+            </div>
+          </div>
+          <button class="whatsapp-btn batch-whatsapp" id="batch-whatsapp-btn">
+            <i data-lucide="message-circle"></i>
+            Open WhatsApp
+          </button>
+          <div class="batch-time-block">
+            <span class="batch-time-now" id="live-clock">2:18:24 PM</span>
+            <span class="batch-time-sub">Class at 4:00 PM</span>
+          </div>
+        </header>
+
+        <!-- ASSESSMENT TITLE BAR -->
+        <div class="assessment-grade-bar">
+          <div class="assessment-grade-title-group">
+            <h2 class="assessment-grade-title">Speaking Test 1</h2>
+            <div class="grade-chips">
+              <span class="grade-chip">Class avg 86%</span>
+              <span class="grade-chip graded">34/34 graded</span>
+              <span class="grade-chip">Class 5 attendance 94%</span>
+              <span class="grade-chip locked" id="grade-chip-locked" hidden>Published - locked</span>
+            </div>
+          </div>
+          <button class="manage-today-btn publish-results-btn" id="publish-results-btn">Publish results</button>
+        </div>
+
+        <!-- GRADE WORKSPACE -->
+        <div class="grade-workspace">
+          <!-- LEFT: STUDENT LIST -->
+          <aside class="grade-student-list" id="grade-student-list">
+            <div class="search-students grade-search">
+              <input type="text" id="grade-student-search" placeholder="Search students">
+              <i data-lucide="search" class="search-icon"></i>
+            </div>
+            <div class="grade-students" id="grade-students">
+              <!-- Rendered by grade.js -->
+            </div>
+          </aside>
+
+          <!-- RIGHT: SCORING FORM -->
+          <section class="grade-form" id="grade-form">
+            <!-- Selected student header -->
+            <header class="grade-student-header">
+              <div class="grade-student-main">
+                <h3 class="grade-student-name" id="grade-student-name">Afsana Rahman</h3>
+                <div class="grade-student-tags">
+                  <span class="grade-student-tag">UT-01</span>
+                  <span class="grade-student-tag success">92% attendance</span>
+                  <span class="grade-student-tag info">84% batch perf</span>
+                  <span class="grade-student-tag success"><i data-lucide="check"></i> Present in Class 5</span>
+                </div>
+              </div>
+              <button class="mark-absent-btn" id="mark-absent-btn">Mark as absent</button>
+            </header>
+
+            <!-- Score sections -->
+            <div class="score-sections" id="score-sections">
+              <!-- Rendered by grade.js -->
+            </div>
+
+            <!-- Grand total -->
+            <div class="grand-total-row">
+              <div>
+                <span class="grand-total-label">Grand total</span>
+                <span class="grand-total-avg">Average score</span>
+              </div>
+              <div class="grand-total-values">
+                <span class="grand-total-score" id="grand-total-score">32</span>
+                <span class="grand-total-max">/ 35</span>
+                <span class="grand-total-avg-val" id="grand-total-avg">8.4</span>
+              </div>
+            </div>
+
+            <!-- Teacher note -->
+            <div class="teacher-note-section">
+              <div class="teacher-note-header">
+                <span class="teacher-note-title">Teacher note (optional)</span>
+                <button class="ai-generate-btn" id="ai-generate-btn">
+                  <i data-lucide="sparkles"></i>
+                  Generate with AI
+                </button>
+              </div>
+              <div class="teacher-note-row">
+                <textarea class="teacher-note-input" id="teacher-note-input" placeholder="Overall comment for this student"></textarea>
+                <div class="photo-attach-card">
+                  <span class="photo-attach-title"><i data-lucide="camera"></i> Work photos — proof for parents</span>
+                  <button class="photo-attach-btn" id="photo-attach-btn">
+                    <i data-lucide="image-plus"></i>
+                    Attach photo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Previous records -->
+            <div class="previous-records" id="previous-records">
+              <button class="previous-records-toggle" id="previous-records-toggle">
+                <i data-lucide="play" class="records-caret"></i>
+                <span>Previous assessment records (11)</span>
+              </button>
+              <div class="previous-records-panel" id="previous-records-panel" hidden>
+                <div class="previous-records-list">
+                  <div class="previous-record-item"><span>Homework 1</span><span>14 Aug 25</span><span>8.5/10</span></div>
+                  <div class="previous-record-item"><span>Speaking Test Intro</span><span>23 Aug 25</span><span>7.5/10</span></div>
+                  <div class="previous-record-item"><span>Vocabulary Quiz</span><span>02 Sep 25</span><span>9/10</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Read-only notice -->
+            <div class="grade-readonly-notice" id="grade-readonly-notice" hidden>
+              <i data-lucide="info"></i>
+              <span>Results published — this scoring page is read-only. Use “Reopen” at the top to edit.</span>
+            </div>
+
+            <!-- Footer actions -->
+            <div class="grade-footer-actions">
+              <button class="grade-save-btn secondary" id="grade-save-btn">Save</button>
+              <button class="grade-save-btn primary" id="grade-save-next-btn">Save &amp; Next</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- RIGHT RIBBON (UTILITIES) -->
+      <aside class="right-sidebar">
+        <button class="utility-btn" title="Calling">
+          <i data-lucide="phone-call"></i>
+        </button>
+        <button class="utility-btn" title="Messages">
+          <i data-lucide="message-square-dot"></i>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Hidden file input for photo attach -->
+  <input type="file" id="photo-input" accept="image/*" hidden>
+
+  <!-- Interactive toast notifications container -->
+  <div id="toast-container"></div>
+
+  <!-- Shared app logic + grade page logic -->
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./grade.js"></script>
+</body>
+</html>

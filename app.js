@@ -1,5 +1,10 @@
 // ClassroomOS Dashboard JavaScript Interactivity
 
+const LESSON_ROTATION = [
+  'Basic Greetings', 'Everyday Vocabulary', 'Pronunciation Drills',
+  'Role Play Practice', 'Listening Skills', 'Story Telling', 'Group Discussion'
+];
+
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize Lucide Icons
   lucide.createIcons();
@@ -11,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCalendar();
   initClassModal();
   initBatchNavigation();
+  initBatchCardTooltips();
 });
 
 /**
@@ -21,6 +27,29 @@ function initBatchNavigation() {
     card.style.cursor = 'pointer';
     card.addEventListener('click', () => {
       window.location.href = './batch.html';
+    });
+  });
+}
+
+/**
+ * Hover tooltips for running-batch progress blocks.
+ * Blue = taken by teacher, orange = proxy teacher.
+ */
+function initBatchCardTooltips() {
+  document.querySelectorAll('.batch-card').forEach(card => {
+    const blocks = card.querySelectorAll('.progress-block');
+    blocks.forEach((block, index) => {
+      const classNumber = index + 1;
+      const isProxy = block.classList.contains('proxy');
+      const isEmpty = !block.classList.contains('completed') &&
+                        !block.classList.contains('proxy') &&
+                        !block.classList.contains('current');
+      if (isEmpty) return;
+
+      const lesson = LESSON_ROTATION[index % LESSON_ROTATION.length];
+      const teacher = isProxy ? 'Proxy teacher' : '(You)';
+      // Multiline title acts as a native hover tooltip
+      block.title = `Class ${classNumber}\n${lesson}\n${teacher}`;
     });
   });
 }
@@ -202,33 +231,33 @@ function initCalendar() {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  // Specific events dots for July 2026 to match the Figma design
-  const julyEvents = {
-    2: ['blue'],
-    3: ['orange'],
-    4: ['purple'],
-    5: ['blue'],
-    6: ['purple'],
-    7: ['blue'],
-    9: ['blue'],
-    10: ['orange'],
-    11: ['purple'],
-    12: ['blue'],
-    13: ['purple'],
-    14: ['blue'],
-    16: ['blue', 'orange'],
-    17: ['orange'],
-    18: ['purple', 'blue'],
-    19: ['blue'],
-    20: ['purple'],
-    21: ['blue'],
-    23: ['blue'],
-    25: ['purple'],
-    26: ['blue'],
-    27: ['purple'],
-    28: ['blue'],
-    30: ['blue']
+  // Sample class schedule for July 2026. Each entry creates a dot on the calendar
+  // and appears in the schedule list when its date is selected.
+  const SCHEDULE_POOL = [
+    { batch: 'Batch U-42', time: '4:00 PM', lesson: 'Class 14 • Speaking with Confidence', stripe: 'green', dot: 'blue' },
+    { batch: 'Batch B2', time: '9:00 AM', lesson: 'Class 14 • Spoken English Junior (Advance)', stripe: 'orange', dot: 'orange' },
+    { batch: 'Batch A2', time: '9:00 AM', lesson: 'Class 14 • IELTS Program', stripe: 'purple', dot: 'purple' },
+    { batch: 'Batch B3', time: '9:00 AM', lesson: 'Class 15 • Story Telling', stripe: 'gray', dot: 'blue' },
+    { batch: 'Batch B1', time: '9:00 AM', lesson: 'Class 16 • Group Discussion', stripe: 'green', dot: 'orange' }
+  ];
+
+  // Dot counts per day (matches the original Figma calendar)
+  const EVENT_COUNTS = {
+    2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1,
+    9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1,
+    16: 2, 17: 1, 18: 2, 19: 1, 20: 1,
+    21: 1, 23: 1, 25: 1, 26: 1, 27: 1, 28: 1, 30: 1
   };
+
+  const DASHBOARD_SCHEDULE = {};
+  Object.entries(EVENT_COUNTS).forEach(([day, count]) => {
+    const events = [];
+    for (let i = 0; i < count; i++) {
+      const template = SCHEDULE_POOL[(Number(day) + i) % SCHEDULE_POOL.length];
+      events.push({ ...template });
+    }
+    DASHBOARD_SCHEDULE[Number(day)] = events;
+  });
 
   function renderCalendar(month, year) {
     monthYearLabel.textContent = `${monthNames[month].slice(0, 3)} ${year}`;
@@ -263,13 +292,13 @@ function initCalendar() {
 
       const cell = createDayCell(day, extraClass);
 
-      // Add event dots if it's July 2026 and has events
-      if (month === 6 && year === 2026 && julyEvents[day]) {
+      // Add event dots if it's July 2026 and has scheduled classes
+      if (month === 6 && year === 2026 && DASHBOARD_SCHEDULE[day]) {
         const dotsContainer = cell.querySelector('.dots-container');
 
-        julyEvents[day].forEach(color => {
+        DASHBOARD_SCHEDULE[day].forEach(ev => {
           const dot = document.createElement('span');
-          dot.className = `dot ${color}`;
+          dot.className = `dot ${ev.dot}`;
           dotsContainer.appendChild(dot);
         });
       }
@@ -310,15 +339,57 @@ function initCalendar() {
     return div;
   }
 
+  function renderScheduleForDay(day) {
+    const container = document.querySelector('.upcoming-list');
+    if (!container) return;
+
+    const monthShort = monthNames[currentMonth].slice(0, 3);
+    let label;
+    if (day === 14 && currentMonth === 6 && currentYear === 2026) label = 'Today';
+    else if (day === 15 && currentMonth === 6 && currentYear === 2026) label = 'Tomorrow';
+    else label = `${day} ${monthShort}`;
+
+    const events = DASHBOARD_SCHEDULE[day] || [];
+    container.innerHTML = '';
+
+    const group = document.createElement('div');
+    group.className = 'upcoming-group';
+    group.innerHTML = `<h4 class="group-date-header">${label}</h4>`;
+
+    if (events.length === 0) {
+      group.innerHTML += `<p class="empty-schedule">No classes on this day.</p>`;
+      container.appendChild(group);
+      return;
+    }
+
+    events.forEach(ev => {
+      const item = document.createElement('div');
+      item.className = 'schedule-item';
+      item.innerHTML = `
+        <div class="schedule-stripe ${ev.stripe}"></div>
+        <div class="schedule-content">
+          <div class="schedule-header">
+            <span class="schedule-batch">${ev.batch}</span>
+            <span class="schedule-time">${ev.time}</span>
+          </div>
+          <p class="schedule-class-name">${ev.lesson}</p>
+        </div>
+      `;
+      group.appendChild(item);
+    });
+
+    container.appendChild(group);
+  }
+
   function bindDayClicks() {
     const days = calendarGrid.querySelectorAll('.day-number:not(.prev-month):not(.next-month)');
     days.forEach(dayCell => {
       dayCell.addEventListener('click', () => {
         days.forEach(d => d.classList.remove('active'));
         dayCell.classList.add('active');
-        
-        const day = dayCell.getAttribute('data-day');
-        showToast(`Selected date: ${day} ${monthNames[currentMonth]} ${currentYear}`);
+
+        const day = Number(dayCell.getAttribute('data-day'));
+        renderScheduleForDay(day);
       });
     });
   }
@@ -343,6 +414,7 @@ function initCalendar() {
 
   // Initial render
   renderCalendar(currentMonth, currentYear);
+  renderScheduleForDay(14);
 }
 
 /**
@@ -409,6 +481,7 @@ function initClassModal() {
   // attendance state: Map studentIndex -> 'present' | 'absent'
   const attendance = new Map();
   let saveTimer = null;
+  let currentEditable = true;
 
   /* ---------- Rendering ---------- */
 
@@ -494,6 +567,22 @@ function initClassModal() {
     autoSave();
   }
 
+  function applyAttendanceState(index, state) {
+    if (!state) {
+      attendance.delete(index);
+    } else if (state === 'P' || state === 'present') {
+      attendance.set(index, 'present');
+    } else if (state === 'A' || state === 'absent') {
+      attendance.set(index, 'absent');
+    }
+
+    const row = studentsList.querySelector(`.student-row[data-index="${index}"]`);
+    if (row) {
+      row.querySelector('.present-btn').classList.toggle('active-present', attendance.get(index) === 'present');
+      row.querySelector('.absent-btn').classList.toggle('active-absent', attendance.get(index) === 'absent');
+    }
+  }
+
   function markAllPresent() {
     STUDENTS.forEach((_, index) => attendance.set(index, 'present'));
     studentsList.querySelectorAll('.student-row').forEach(row => {
@@ -506,8 +595,8 @@ function initClassModal() {
 
   /* ---------- Modal open/close ---------- */
 
-  function openModal() {
-    // Reset to the locked (warning) state every time
+  function openModal(options = {}) {
+    // Reset
     attendance.clear();
     updateCounters();
     studentsList.querySelectorAll('.student-row').forEach(row => {
@@ -517,11 +606,51 @@ function initClassModal() {
       row.querySelector('.note-btn').classList.remove('note-open');
     });
 
-    modalMain.classList.add('locked');
-    confirmOverlay.hidden = false;
-    checkCard.classList.remove('checked');
-    checkCard.setAttribute('aria-pressed', 'false');
-    startBtn.disabled = true;
+    // Update class details when a specific class is passed
+    const classData = options.classData || null;
+    const detailNumber = document.getElementById('class-detail-number');
+    const detailLesson = document.getElementById('class-detail-lesson');
+    const detailDate = document.getElementById('class-detail-date');
+    const detailTeacher = document.getElementById('class-detail-teacher');
+
+    if (classData) {
+      const totalClasses = options.totalClasses || 24;
+      if (detailNumber) detailNumber.textContent = `Class ${classData.n} of ${totalClasses}`;
+      if (detailLesson) detailLesson.textContent = classData.lesson || '—';
+      if (detailDate) detailDate.textContent = classData.date === 'Today' ? 'Today' : (classData.date || '—');
+      if (detailTeacher) detailTeacher.textContent = classData.teacher || 'Sabbir Hasan';
+    } else {
+      if (detailNumber) detailNumber.textContent = 'Class 18 of 24';
+      if (detailLesson) detailLesson.textContent = 'Presentation Skills';
+      if (detailDate) detailDate.textContent = 'Thu, 23 Jul 2026';
+      if (detailTeacher) detailTeacher.textContent = 'Sabbir Hasan';
+    }
+
+    // Load saved attendance for previous/future classes
+    if (options.getState) {
+      STUDENTS.forEach((_, index) => {
+        const state = options.getState(index);
+        if (state === 'P' || state === 'present') applyAttendanceState(index, 'present');
+        else if (state === 'A' || state === 'absent') applyAttendanceState(index, 'absent');
+      });
+      updateCounters();
+    }
+
+    // Today → show warning/confirmation; previous/future → skip it
+    currentEditable = options.editable !== false;
+    markAllBtn.disabled = !currentEditable;
+
+    const requireConfirm = options.requireConfirm !== false;
+    if (requireConfirm) {
+      modalMain.classList.add('locked');
+      confirmOverlay.hidden = false;
+      checkCard.classList.remove('checked');
+      checkCard.setAttribute('aria-pressed', 'false');
+      startBtn.disabled = true;
+    } else {
+      modalMain.classList.remove('locked');
+      confirmOverlay.hidden = true;
+    }
 
     modal.hidden = false;
   }
@@ -564,6 +693,8 @@ function initClassModal() {
   startBtn.addEventListener('click', () => {
     confirmOverlay.hidden = true;
     modalMain.classList.remove('locked');
+    currentEditable = true;
+    markAllBtn.disabled = false;
     showToast('Class confirmed — attendance unlocked');
   });
 

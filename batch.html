@@ -140,42 +140,161 @@
         </header>
 
         <!-- TABS BAR -->
-        <nav class="tabs-bar">
-          <button class="tab-item active" data-tab="routine">
-            <i data-lucide="ticket"></i>
-            Attendance &amp; Routine
-          </button>
-          <button class="tab-item" data-tab="assessment">
-            <i data-lucide="list-todo"></i>
-            Assessment
-          </button>
-          <div class="tab-divider"></div>
-          <button class="tab-item" data-tab="reports">
-            <i data-lucide="chart-line"></i>
-            Student Reports
-          </button>
-        </nav>
-
-        <!-- TOOLBAR -->
-        <div class="batch-toolbar">
-          <div class="toolbar-left">
-            <div class="search-students">
-              <input type="text" id="student-search" placeholder="Search students">
-              <i data-lucide="search" class="search-icon"></i>
-            </div>
-            <button class="filter-checkbox" id="low-attendance-toggle" aria-pressed="false">
-              <span class="filter-checkbox-box"><i data-lucide="check"></i></span>
-              Low Attendance
+        <div class="tabs-wrapper">
+          <nav class="tabs-bar">
+            <button class="tab-item active" data-tab="routine">
+              <i data-lucide="users"></i>
+              Attendance &amp; Routine
             </button>
-          </div>
-          <button class="manage-today-btn" id="manage-today-btn">Manage Today's Class</button>
+            <button class="tab-item" data-tab="assessment">
+              <i data-lucide="list"></i>
+              Assessment
+            </button>
+            <button class="tab-item" data-tab="reports">
+              <i data-lucide="clipboard-list"></i>
+              Student Reports
+            </button>
+          </nav>
         </div>
 
-        <!-- ROUTINE GRID -->
-        <div class="routine-scroll" id="routine-scroll">
-          <div class="routine-table" id="routine-table">
-            <!-- Rendered by batch.js -->
+        <div class="tabs-bottom-line"></div>
+
+        <!-- ROUTINE PANEL -->
+        <div class="tab-panel active" id="routine-panel">
+          <!-- TOOLBAR -->
+          <div class="batch-toolbar">
+            <div class="toolbar-left">
+              <div class="search-students">
+                <input type="text" id="student-search" placeholder="Search students">
+                <i data-lucide="search" class="search-icon"></i>
+              </div>
+              <button class="filter-checkbox" id="low-attendance-toggle" aria-pressed="false">
+                <span class="filter-checkbox-box"><i data-lucide="check"></i></span>
+                Low Attendance
+              </button>
+            </div>
+            <button class="manage-today-btn" id="manage-today-btn">Manage Today's Class</button>
           </div>
+
+          <!-- ROUTINE GRID -->
+          <div class="routine-scroll" id="routine-scroll">
+            <div class="routine-table" id="routine-table">
+              <!-- Rendered by batch.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ASSESSMENT PANEL -->
+        <div class="tab-panel" id="assessment-panel">
+          <div class="batch-toolbar assessment-toolbar">
+            <div class="toolbar-left">
+              <div class="search-students">
+                <input type="text" id="assessment-search" placeholder="Search students">
+                <i data-lucide="search" class="search-icon"></i>
+              </div>
+            </div>
+            <button class="next-class-link" id="assessment-next-class">
+              See next class
+              <i data-lucide="chevron-right" class="next-class-icon"></i>
+            </button>
+          </div>
+          <div class="assessment-scroll">
+            <div class="assessment-table" id="assessment-table">
+              <!-- Rendered by batch.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORTS PANEL -->
+        <div class="tab-panel" id="reports-panel">
+          <div class="batch-toolbar reports-toolbar">
+            <div class="toolbar-left reports-toolbar-left">
+              <div class="reports-period">
+                <span class="reports-period-label">Report period</span>
+                <input type="date" class="reports-date" id="reports-start-date" value="2026-06-14">
+                <i data-lucide="arrow-right" class="reports-date-arrow"></i>
+                <input type="date" class="reports-date" id="reports-end-date" value="2026-06-14">
+              </div>
+              <div class="reports-filter-chips">
+                <button class="reports-filter-chip active" data-filter="month">This month</button>
+                <button class="reports-filter-chip" data-filter="course">Full course</button>
+                <button class="reports-filter-chip" data-filter="30days">Last 30 days</button>
+              </div>
+            </div>
+            <button class="manage-today-btn generate-all-btn" id="generate-all-btn">Generate all</button>
+          </div>
+
+          <div class="reports-search-wrap">
+            <div class="search-students reports-search">
+              <input type="text" id="reports-search" placeholder="Search students">
+              <i data-lucide="search" class="search-icon"></i>
+            </div>
+          </div>
+
+          <div class="reports-scroll">
+            <div class="reports-table" id="reports-table">
+              <!-- Rendered by batch.js -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- STUDENT OVERVIEW (QUICK VIEW) PANEL -->
+      <div class="student-overview-panel" id="student-overview-panel" hidden>
+        <header class="sv-header">
+          <h3 class="sv-title">Student Overview</h3>
+          <button class="sv-close-btn" id="sv-close-btn"><i data-lucide="x"></i></button>
+        </header>
+        <div class="sv-body">
+          <div class="sv-profile">
+            <div class="sv-avatar-wrap">
+              <img src="./assets/avatar.png" alt="" class="sv-avatar">
+              <span class="sv-badge">Enrolled</span>
+            </div>
+            <div class="sv-profile-info">
+              <div class="sv-name-row">
+                <h4 class="sv-name" id="sv-name">Rukaiya Rahman</h4>
+                <i data-lucide="arrow-up-right" class="sv-profile-link"></i>
+              </div>
+              <div class="sv-meta">Batch: <span id="sv-batch">B1</span> <span class="sv-dot"></span> SID - <span id="sv-sid">1</span></div>
+              <div class="sv-meta">Assigned Teacher: <span id="sv-teacher">Sabbir Hasan</span></div>
+            </div>
+          </div>
+
+          <div class="sv-summary-cards">
+            <div class="sv-summary-card">
+              <span class="sv-summary-value success" id="sv-attendance">93%</span>
+              <span class="sv-summary-label">Attendance</span>
+            </div>
+            <div class="sv-summary-card">
+              <span class="sv-summary-value danger" id="sv-absent">2</span>
+              <span class="sv-summary-label">Absent</span>
+            </div>
+            <div class="sv-summary-card">
+              <span class="sv-summary-value success" id="sv-homework">100%</span>
+              <span class="sv-summary-label">Homework</span>
+            </div>
+          </div>
+
+          <div class="sv-section">
+            <h5 class="sv-section-title">Attendance Grid</h5>
+            <div class="sv-attendance-grid" id="sv-attendance-grid"></div>
+          </div>
+
+          <div class="sv-section">
+            <h5 class="sv-section-title">Assessment</h5>
+            <div class="sv-assessment-list" id="sv-assessment-list"></div>
+          </div>
+
+          <div class="sv-section">
+            <h5 class="sv-section-title">Daily Remark Timeline</h5>
+            <div class="sv-timeline" id="sv-timeline">
+              <p class="sv-empty-timeline">No remarks yet</p>
+            </div>
+          </div>
+
+          <button class="sv-generate-btn" id="sv-generate-btn">Generate report card</button>
         </div>
       </div>
 
@@ -201,17 +320,17 @@
           <div class="panel-content details-list">
             <div class="detail-row">
               <span class="detail-label">Class</span>
-              <span class="detail-value">Class 18 of 24</span>
+              <span class="detail-value" id="class-detail-number">Class 18 of 24</span>
             </div>
             <div class="detail-divider"></div>
             <div class="detail-row">
               <span class="detail-label">Lesson</span>
-              <span class="detail-value">Presentation Skills</span>
+              <span class="detail-value" id="class-detail-lesson">Presentation Skills</span>
             </div>
             <div class="detail-divider"></div>
             <div class="detail-row">
               <span class="detail-label">Date</span>
-              <span class="detail-value">Thu, 23 Jul 2026</span>
+              <span class="detail-value" id="class-detail-date">Thu, 23 Jul 2026</span>
             </div>
             <div class="detail-divider"></div>
             <div class="detail-row">
@@ -226,7 +345,7 @@
             <div class="detail-divider"></div>
             <div class="detail-row detail-row-teacher">
               <span class="detail-label">Assigned teacher</span>
-              <span class="detail-value detail-value-strong">Sabbir Hasan</span>
+              <span class="detail-value detail-value-strong" id="class-detail-teacher">Sabbir Hasan</span>
             </div>
             <button class="whatsapp-btn" id="whatsapp-btn">
               <i data-lucide="message-circle"></i>

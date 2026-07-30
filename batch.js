@@ -23,14 +23,16 @@ const BATCH_STUDENTS = [
   { name: 'Maliha Islam', sid: '11260291' }
 ];
 
-// 17 classes; Class 17 is today, Class 6 was conducted by a proxy teacher
+// 24 classes; Class 17 is today, Class 6 was conducted by a proxy teacher.
+// Classes 18-24 are empty/future placeholders so users can scroll right.
 const LESSON_ROTATION = [
   'Basic Greetings', 'Everyday Vocabulary', 'Pronunciation Drills',
   'Role Play Practice', 'Listening Skills', 'Story Telling', 'Group Discussion'
 ];
 
-const CLASSES = Array.from({ length: 17 }, (_, i) => {
+const CLASSES = Array.from({ length: 24 }, (_, i) => {
   const n = i + 1;
+  const empty = n > 17;
   let date;
   if (n === 17) date = 'Today';
   else if (n >= 11) date = '16 Jun';
@@ -39,11 +41,12 @@ const CLASSES = Array.from({ length: 17 }, (_, i) => {
 
   return {
     n,
-    title: n === 17 ? `Class ${n} • ${date}` : `Class ${n} • ${date}`,
+    title: `Class ${n} • ${date}`,
     lesson: n >= 11 && n !== 6 ? 'Introducing Yourself' : LESSON_ROTATION[(n - 1) % LESSON_ROTATION.length],
     teacher: n === 6 ? 'Sadia Afrin' : '(You)',
     proxy: n === 6,
-    today: n === 17
+    today: n === 17,
+    empty
   };
 });
 
@@ -82,10 +85,13 @@ function getAttendance(cls, stu) {
 
 function attendanceRate(stu) {
   let present = 0;
+  let counted = 0;
   CLASSES.forEach(c => {
+    if (c.empty) return;
+    counted++;
     if (getAttendance(c.n, stu) === 'P') present++;
   });
-  return present / CLASSES.length;
+  return counted > 0 ? present / counted : 0;
 }
 
 /* ---------------- Page init ---------------- */
@@ -96,18 +102,28 @@ function initBatchPage() {
   if (!table || !scroll) return;
 
   renderGrid(table);
+  renderAssessment();
+  renderReports();
   lucide.createIcons();
 
-  // Lock the first view to the latest classes — "today" is the last column
+  // Lock the first view so "today" sits near the right edge, with empty upcoming
+  // columns peeking out for horizontal scrolling.
   requestAnimationFrame(() => {
-    scroll.scrollLeft = scroll.scrollWidth;
+    const todayHeader = table.querySelector('.rt-header-row .rt-cell.class-cell.today-cell');
+    if (todayHeader) {
+      scroll.scrollLeft = todayHeader.offsetLeft + todayHeader.offsetWidth - scroll.clientWidth + 80;
+    } else {
+      scroll.scrollLeft = scroll.scrollWidth;
+    }
   });
 
   initBackButton();
   initLiveClock();
   initStudentSearch();
   initLowAttendanceFilter();
-  initCheckboxes();
+  initAssessmentSearch();
+  initReportsSearch();
+  initQuickView();
   initNoteTooltip();
   initColumnActions();
   initTabs();
@@ -124,10 +140,10 @@ function renderGrid(table) {
       <span>Name</span>
       <span>SID</span>
     </div>
-    <div class="rt-cell check-cell sticky-cell">
-      <button class="row-checkbox" id="select-all-checkbox" title="Select all"><i data-lucide="check"></i></button>
-    </div>
-  `;
+     <div class="rt-cell check-cell sticky-cell">
+       <button class="quick-view-btn" id="header-quick-view-btn" title="Quick view" disabled style="opacity:0.3;cursor:default;"><i data-lucide="panel-left-open"></i></button>
+     </div>
+   `;
 
   CLASSES.forEach(cls => {
     const cell = document.createElement('div');
@@ -163,16 +179,26 @@ function renderGrid(table) {
         <span class="rt-student-sid">${student.sid}</span>
       </div>
       <div class="rt-cell check-cell sticky-cell">
-        <button class="row-checkbox student-checkbox" title="Select student"><i data-lucide="check"></i></button>
+        <button class="quick-view-btn" data-student="${stu}" title="Quick view"><i data-lucide="panel-left-open"></i></button>
       </div>
     `;
 
     CLASSES.forEach(cls => {
-      const state = getAttendance(cls.n, stu);
-      const note = CELL_NOTES[`${cls.n}-${stu}`];
-      const classes = ['rt-cell', 'class-cell', state === 'P' ? 'att-present' : 'att-absent'];
+      let state = '-';
+      let note = '';
+      const classes = ['rt-cell', 'class-cell'];
+
+      if (cls.empty) {
+        classes.push('empty-cell');
+      } else {
+        state = getAttendance(cls.n, stu);
+        note = CELL_NOTES[`${cls.n}-${stu}`];
+        classes.push(state === 'P' ? 'att-present' : 'att-absent');
+      }
+
       if (cls.proxy) classes.push('proxy-cell');
       if (cls.today) classes.push('today-cell');
+
       cellsHtml += `
         <div class="${classes.join(' ')}">
           ${state}
@@ -296,7 +322,19 @@ function initColumnActions() {
   document.querySelectorAll('.class-expand-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      showBatchToast(`Opening full view: Class ${btn.dataset.class}…`);
+      const clsNumber = Number(btn.dataset.class);
+      const cls = CLASSES.find(c => c.n === clsNumber);
+      if (!cls) return;
+
+      if (typeof window.openClassModal === 'function') {
+        window.openClassModal({
+          classData: cls,
+          totalClasses: CLASSES.length,
+          requireConfirm: cls.today,
+          editable: cls.today,
+          getState: (index) => getAttendance(cls.n, index)
+        });
+      }
     });
   });
 
@@ -316,12 +354,410 @@ function initColumnActions() {
   }
 }
 
+/* ---------------- Reports tab ---------------- */
+
+const REPORTS = [
+  { studentIndex: 0, generated: false, attendance: 92, attendanceAvg: 90 },
+  { studentIndex: 1, generated: false, attendance: 78, attendanceAvg: 80 },
+  { studentIndex: 2, generated: true, attendance: 85, attendanceAvg: 87 },
+  { studentIndex: 3, generated: true, attendance: 71, attendanceAvg: 73 },
+  { studentIndex: 4, generated: true, attendance: 96, attendanceAvg: 94 },
+  { studentIndex: 5, generated: false, attendance: 83, attendanceAvg: 81 },
+  { studentIndex: 6, generated: true, attendance: 67, attendanceAvg: 70 },
+  { studentIndex: 7, generated: false, attendance: 89, attendanceAvg: 88 },
+  { studentIndex: 8, generated: false, attendance: 74, attendanceAvg: 76 },
+  { studentIndex: 9, generated: false, attendance: 91, attendanceAvg: 93 },
+  { studentIndex: 10, generated: false, attendance: 82, attendanceAvg: 84 },
+  { studentIndex: 11, generated: true, attendance: 88, attendanceAvg: 86 }
+];
+
+function renderReports() {
+  const table = document.getElementById('reports-table');
+  if (!table) return;
+  if (table.dataset.rendered === 'true') return;
+
+  const header = document.createElement('div');
+  header.className = 'reports-row reports-header-row';
+  header.innerHTML = `
+    <div class="reports-cell col-name"><span>Name</span><span>SID</span></div>
+    <div class="reports-cell col-quick">
+      <button class="quick-view-btn" title="Quick view" disabled style="opacity:0.3;cursor:default;"><i data-lucide="panel-left-open"></i></button>
+    </div>
+    <div class="reports-cell col-status">Status</div>
+    <div class="reports-cell col-attendance">Attendance</div>
+    <div class="reports-cell col-avg">Attendance Avg.</div>
+    <div class="reports-cell col-action">Action</div>
+  `;
+  table.appendChild(header);
+
+  REPORTS.forEach((item, index) => {
+    const student = BATCH_STUDENTS[item.studentIndex];
+    if (!student) return;
+
+    const row = document.createElement('div');
+    row.className = 'reports-row';
+    row.dataset.index = index;
+    row.dataset.name = student.name.toLowerCase();
+    row.dataset.sid = student.sid.toLowerCase();
+
+    const actionButtons = item.generated
+      ? `<button class="reports-action-btn secondary print-report-btn"><i data-lucide="printer"></i>Print</button><button class="reports-action-btn primary view-report-btn">View</button>`
+      : `<button class="reports-action-btn primary view-report-btn">View</button>`;
+
+    row.innerHTML = `
+      <div class="reports-cell col-name">
+        <span class="reports-student-name">${student.name}</span>
+        <span class="reports-student-sid">${student.sid}</span>
+      </div>
+      <div class="reports-cell col-quick">
+        <button class="quick-view-btn" data-student="${item.studentIndex}" title="Quick view"><i data-lucide="panel-left-open"></i></button>
+      </div>
+      <div class="reports-cell col-status">
+        <span class="chip ${item.generated ? 'status-generated' : 'status-notgenerated'}">${item.generated ? 'Generated' : 'Not generated'}</span>
+      </div>
+      <div class="reports-cell col-attendance">${item.attendance}%</div>
+      <div class="reports-cell col-avg">${item.attendanceAvg}%</div>
+      <div class="reports-cell col-action">${actionButtons}</div>
+    `;
+    table.appendChild(row);
+  });
+
+  lucide.createIcons();
+  initReportsActions();
+  table.dataset.rendered = 'true';
+}
+
+function initReportsActions() {
+  document.querySelectorAll('.view-report-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('.reports-row');
+      const idx = row ? row.dataset.index : null;
+      const name = idx ? BATCH_STUDENTS[REPORTS[idx].studentIndex]?.name : '';
+      showBatchToast(`Viewing report for ${name}`);
+    });
+  });
+
+  document.querySelectorAll('.print-report-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('.reports-row');
+      const idx = row ? row.dataset.index : null;
+      const name = idx ? BATCH_STUDENTS[REPORTS[idx].studentIndex]?.name : '';
+      showBatchToast(`Printing report for ${name}`);
+    });
+  });
+
+  const generateAllBtn = document.getElementById('generate-all-btn');
+  if (generateAllBtn) {
+    generateAllBtn.addEventListener('click', () => {
+      REPORTS.forEach(item => item.generated = true);
+      const table = document.getElementById('reports-table');
+      if (table) {
+        table.innerHTML = '';
+        table.dataset.rendered = 'false';
+        renderReports();
+      }
+      showBatchToast('All reports generated');
+    });
+  }
+
+  const startDate = document.getElementById('reports-start-date');
+  const endDate = document.getElementById('reports-end-date');
+  if (startDate) {
+    startDate.addEventListener('change', () => showBatchToast(`Report period updated`));
+  }
+  if (endDate) {
+    endDate.addEventListener('change', () => showBatchToast(`Report period updated`));
+  }
+
+  document.querySelectorAll('.reports-filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.reports-filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      showBatchToast(`Filter: ${chip.textContent.trim()}`);
+    });
+  });
+}
+
+function initReportsSearch() {
+  const input = document.getElementById('reports-search');
+  if (!input) return;
+  input.addEventListener('input', () => {
+    const query = input.value.toLowerCase().trim();
+    document.querySelectorAll('#reports-table .reports-row:not(.reports-header-row)').forEach(row => {
+      const matches = (row.dataset.name || '').includes(query) || (row.dataset.sid || '').includes(query);
+      row.style.display = matches ? '' : 'none';
+    });
+  });
+}
+
+/* ---------------- Assessment tab ---------------- */
+
+const SUB_TYPE_STYLES = {
+  homework: { label: 'Homework', chipClass: 'chip-homework' },
+  capstone: { label: 'Capstone Project', chipClass: 'chip-capstone' },
+  speaking: { label: 'Speaking Test', chipClass: 'chip-speaking' },
+  written: { label: 'Written Test', chipClass: 'chip-written' }
+};
+
+const STATUS_STYLES = {
+  grading:   { label: 'Grading \u2022 25/34 graded', chipClass: 'status-grading' },
+  completed: { label: 'Completed \u2013 Avg 30', chipClass: 'status-completed' },
+  notStarted:{ label: 'Not Started', chipClass: 'status-notstarted' }
+};
+
+const ACTION_STYLES = {
+  continue: { label: 'Continue', btnClass: 'btn-continue' },
+  viewScore:{ label: 'View Score', btnClass: 'btn-score' },
+  start:    { label: 'Start grading', btnClass: 'btn-start' }
+};
+
+const ASSESSMENTS = [
+  { studentIndex: 0,  subType: 'homework',  linkedClass: 'Class 1', date: '14 Aug 25', status: 'grading',   action: 'continue' },
+  { studentIndex: 1,  subType: 'homework',  linkedClass: 'Class 2', date: '16 Aug 25', status: 'completed', action: 'viewScore' },
+  { studentIndex: 2,  subType: 'homework',  linkedClass: 'Class 3', date: '19 Aug 25', status: 'completed', action: 'viewScore' },
+  { studentIndex: 3,  subType: 'capstone',  linkedClass: 'Class 4', date: '21 Aug 26', status: 'notStarted', action: 'start' },
+  { studentIndex: 4,  subType: 'speaking',  linkedClass: 'Class 5', date: '23 Aug 25', status: 'grading',   action: 'continue' },
+  { studentIndex: 5,  subType: 'written',   linkedClass: 'Class 6', date: '26 Aug 25', status: 'grading',   action: 'continue' },
+  { studentIndex: 6,  subType: 'written',   linkedClass: 'Class 7', date: '28 Aug 25', status: 'grading',   action: 'continue' },
+  { studentIndex: 7,  subType: 'written',   linkedClass: 'Class 8', date: '02 Sep 25', status: 'grading',   action: 'continue' },
+  { studentIndex: 8,  subType: 'written',   linkedClass: 'Class 9', date: '04 Sep 25', status: 'grading',   action: 'continue' },
+  { studentIndex: 9,  subType: 'written',   linkedClass: 'Class 10', date: '09 Sep 25', status: 'grading',  action: 'continue' },
+  { studentIndex: 10, subType: 'written',   linkedClass: 'Class 11', date: '11 Sep 25', status: 'grading',  action: 'continue' },
+  { studentIndex: 11, subType: 'written',   linkedClass: 'Class 12', date: '14 Sep 25', status: 'grading',  action: 'continue' }
+];
+
+function renderAssessment() {
+  const table = document.getElementById('assessment-table');
+  if (!table) return;
+  if (table.dataset.rendered === 'true') return;
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'at-row at-header-row';
+  header.innerHTML = `
+    <div class="at-cell col-name"><span>Name</span><span>SID</span></div>
+    <div class="at-cell col-quick"></div>
+    <div class="at-cell col-subtype">Sub type</div>
+    <div class="at-cell col-linked">Linked Class</div>
+    <div class="at-cell col-date">Date</div>
+    <div class="at-cell col-type">Type</div>
+    <div class="at-cell col-action">Action</div>
+  `;
+  table.appendChild(header);
+
+  // Rows
+  ASSESSMENTS.forEach((item, index) => {
+    const student = BATCH_STUDENTS[item.studentIndex];
+    if (!student) return;
+
+    const sub = SUB_TYPE_STYLES[item.subType];
+    const status = STATUS_STYLES[item.status];
+    const action = ACTION_STYLES[item.action];
+
+    const row = document.createElement('div');
+    row.className = 'at-row';
+    row.dataset.index = index;
+    row.dataset.name = student.name.toLowerCase();
+    row.dataset.sid = student.sid.toLowerCase();
+    row.innerHTML = `
+      <div class="at-cell col-name">
+        <span class="at-student-name">${student.name}</span>
+        <span class="at-student-sid">${student.sid}</span>
+      </div>
+      <div class="at-cell col-quick">
+        <button class="quick-view-btn" data-student="${item.studentIndex}" title="Quick view"><i data-lucide="panel-left-open"></i></button>
+      </div>
+      <div class="at-cell col-subtype"><span class="chip ${sub.chipClass}">${sub.label}</span></div>
+      <div class="at-cell col-linked">${item.linkedClass}</div>
+      <div class="at-cell col-date">${item.date}</div>
+      <div class="at-cell col-type"><span class="chip ${status.chipClass}">${status.label}</span></div>
+      <div class="at-cell col-action"><button class="assessment-action-btn ${action.btnClass}">${action.label}</button></div>
+    `;
+    table.appendChild(row);
+  });
+
+  lucide.createIcons();
+  initAssessmentActions();
+  table.dataset.rendered = 'true';
+}
+
+function initAssessmentActions() {
+  document.querySelectorAll('.assessment-action-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      window.location.href = './grade.html';
+    });
+  });
+
+  const nextLink = document.getElementById('assessment-next-class');
+  if (nextLink) {
+    nextLink.addEventListener('click', () => showBatchToast('Showing next assessment class…'));
+  }
+}
+
+function initAssessmentSearch() {
+  const input = document.getElementById('assessment-search');
+  if (!input) return;
+  input.addEventListener('input', () => {
+    const query = input.value.toLowerCase().trim();
+    document.querySelectorAll('#assessment-table .at-row:not(.at-header-row)').forEach(row => {
+      const matches = (row.dataset.name || '').includes(query) || (row.dataset.sid || '').includes(query);
+      row.style.display = matches ? '' : 'none';
+    });
+  });
+}
+
+/* ---------------- Student Overview quick view ---------------- */
+
+function initQuickView() {
+  document.body.addEventListener('click', (e) => {
+    const btn = e.target.closest('.quick-view-btn');
+    if (!btn) return;
+    e.stopPropagation();
+    if (btn.disabled) return;
+    const student = Number(btn.dataset.student);
+    if (!isNaN(student)) openStudentOverview(student);
+  });
+
+  const closeBtn = document.getElementById('sv-close-btn');
+  if (closeBtn) closeBtn.addEventListener('click', closeStudentOverview);
+
+  const generateBtn = document.getElementById('sv-generate-btn');
+  if (generateBtn) {
+    generateBtn.addEventListener('click', () => {
+      showBatchToast('Generating report card…');
+    });
+  }
+}
+
+const OVERVIEW_ASSESSMENTS = [
+  { date: '23 Jun', title: 'Speaking Test', score: 30, max: 35 },
+  { date: '02 Jul', title: 'Written Test', score: 35, max: 40 },
+  { date: '14 Jul', title: 'Speaking Test', score: 35, max: 40 },
+  { date: '14 Jul', title: 'Speaking Test', score: 30, max: 35, notGraded: true }
+];
+
+function openStudentOverview(studentIndex) {
+  const student = BATCH_STUDENTS[studentIndex];
+  if (!student) return;
+
+  document.getElementById('sv-name').textContent = student.name;
+  document.getElementById('sv-sid').textContent = student.sid;
+
+  const gridEl = document.getElementById('sv-attendance-grid');
+  if (gridEl) renderAttendanceGrid(gridEl, studentIndex);
+
+  const assessmentEl = document.getElementById('sv-assessment-list');
+  if (assessmentEl) renderAssessmentList(assessmentEl, studentIndex);
+
+  const attendancePct = getAttendanceRate(studentIndex);
+  const absentCount = getAbsentCount(studentIndex);
+  document.getElementById('sv-attendance').textContent = `${attendancePct}%`;
+  document.getElementById('sv-absent').textContent = absentCount;
+
+  const panel = document.getElementById('student-overview-panel');
+  if (panel) {
+    panel.hidden = false;
+    panel.classList.add('open');
+  }
+}
+
+function closeStudentOverview() {
+  const panel = document.getElementById('student-overview-panel');
+  if (panel) {
+    panel.classList.remove('open');
+    panel.hidden = true;
+  }
+}
+
+function getAttendanceRate(studentIndex) {
+  let present = 0;
+  let counted = 0;
+  CLASSES.forEach(cls => {
+    if (cls.empty) return;
+    counted++;
+    if (getAttendance(cls.n, studentIndex) === 'P') present++;
+  });
+  return counted > 0 ? Math.round((present / counted) * 100) : 0;
+}
+
+function getAbsentCount(studentIndex) {
+  let absent = 0;
+  CLASSES.forEach(cls => {
+    if (cls.empty) return;
+    if (getAttendance(cls.n, studentIndex) === 'A') absent++;
+  });
+  return absent;
+}
+
+function renderAttendanceGrid(container, studentIndex) {
+  container.innerHTML = '';
+  CLASSES.forEach(cls => {
+    if (cls.empty) return;
+    const state = getAttendance(cls.n, studentIndex);
+    const square = document.createElement('div');
+    square.className = `sv-attendance-square ${state === 'P' ? 'present' : 'absent'}`;
+    square.title = `${cls.title}: ${state === 'P' ? 'Present' : 'Absent'}`;
+    container.appendChild(square);
+  });
+}
+
+function renderAssessmentList(container, studentIndex) {
+  container.innerHTML = '';
+  // Slightly vary scores by student index for realism
+  const offset = (studentIndex * 3) % 10;
+  OVERVIEW_ASSESSMENTS.forEach(item => {
+    let displayScore = item.score;
+    let displayMax = item.max;
+    let notGraded = item.notGraded;
+
+    // Vary second item score a bit per student
+    if (item.title === 'Written Test') {
+      displayScore = Math.min(displayMax, Math.max(0, displayScore - offset + 2));
+    }
+
+    const pct = notGraded ? 0 : Math.round((displayScore / displayMax) * 100);
+
+    const row = document.createElement('div');
+    row.className = 'sv-assessment-item';
+    row.innerHTML = `
+      <div class="sv-assessment-info">
+        <span class="sv-assessment-date">${item.date}</span>
+        <span class="sv-assessment-title">${item.title}</span>
+      </div>
+      <div class="sv-assessment-score-wrap">
+        ${notGraded
+          ? `<span class="sv-assessment-score not-graded">${displayScore} / <span>Not-graded</span></span>`
+          : `<span class="sv-assessment-score ${pct >= 75 ? 'good' : 'warning'}">${displayScore} / ${displayMax}</span>`}
+      </div>
+    `;
+    if (!notGraded) {
+      row.innerHTML += `<div class="sv-assessment-bar"><div class="sv-assessment-bar-fill ${pct >= 75 ? 'good' : 'warning'}" style="width:${pct}%"></div></div>`;
+    }
+    container.appendChild(row);
+  });
+}
+
 function initTabs() {
-  document.querySelectorAll('.tab-item').forEach(tab => {
+  const tabs = document.querySelectorAll('.tab-item');
+  const panels = document.querySelectorAll('.tab-panel');
+
+  tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       if (tab.classList.contains('active')) return;
-      const name = tab.textContent.trim();
-      showBatchToast(`${name} — coming soon`);
+
+      const target = tab.getAttribute('data-tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+
+      tab.classList.add('active');
+      const panel = document.getElementById(`${target}-panel`);
+      if (panel) panel.classList.add('active');
+
+      if (target === 'assessment') {
+        renderAssessment();
+      } else if (target === 'reports') {
+        renderReports();
+      }
     });
   });
 }

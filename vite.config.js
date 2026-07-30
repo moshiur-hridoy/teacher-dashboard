@@ -6,7 +6,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        batch: resolve(__dirname, 'batch.html')
+        batch: resolve(__dirname, 'batch.html'),
+        grade: resolve(__dirname, 'grade.html')
       }
     }
   }
