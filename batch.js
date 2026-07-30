@@ -333,7 +333,8 @@ function initColumnActions() {
           totalClasses: CLASSES.length,
           requireConfirm: cls.today,
           editable: cls.today,
-          getState: (index) => getAttendance(cls.n, index)
+          isFuture: cls.empty,
+          getState: cls.empty ? undefined : (index) => getAttendance(cls.n, index)
         });
       }
     });

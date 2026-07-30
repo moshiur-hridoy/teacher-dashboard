@@ -1816,6 +1816,32 @@ body {
   background-color: #1f2937;
 }
 
+/* ---- Future/empty class info overlay ---- */
+.confirm-overlay.info-overlay {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.confirm-overlay.info-overlay[hidden] {
+  display: none;
+}
+
+.confirm-card.info-card {
+  text-align: center;
+  align-items: center;
+}
+
+.confirm-card.info-card .confirm-texts {
+  align-items: center;
+}
+
+.confirm-card.info-card .confirm-description {
+  max-width: 280px;
+}
+
+.confirm-card.info-card .confirm-actions {
+  justify-content: center;
+}
+
 /* ================= BATCH PAGE (Attendance & Routine) ================= */
 
 /* ---- Batch header ---- */

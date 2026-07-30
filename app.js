@@ -468,6 +468,8 @@ function initClassModal() {
   const startBtn = document.getElementById('confirm-start-btn');
   const cancelBtn = document.getElementById('confirm-cancel-btn');
   const confirmCloseBtn = document.getElementById('confirm-close-btn');
+  const futureInfoOverlay = document.getElementById('future-info-overlay');
+  const futureInfoOkBtn = document.getElementById('future-info-ok-btn');
   const attendanceCloseBtn = document.getElementById('attendance-close-btn');
   const markAllBtn = document.getElementById('mark-all-btn');
   const studentsList = document.getElementById('students-list');
@@ -636,20 +638,25 @@ function initClassModal() {
       updateCounters();
     }
 
-    // Today → show warning/confirmation; previous/future → skip it
-    currentEditable = options.editable !== false;
+    // Future class → show info overlay; today → confirmation; past → unlocked
+    currentEditable = options.editable !== false && !options.isFuture;
     markAllBtn.disabled = !currentEditable;
 
-    const requireConfirm = options.requireConfirm !== false;
-    if (requireConfirm) {
+    if (options.isFuture && futureInfoOverlay) {
+      modalMain.classList.add('locked');
+      confirmOverlay.hidden = true;
+      futureInfoOverlay.hidden = false;
+    } else if (options.requireConfirm !== false) {
       modalMain.classList.add('locked');
       confirmOverlay.hidden = false;
+      futureInfoOverlay.hidden = true;
       checkCard.classList.remove('checked');
       checkCard.setAttribute('aria-pressed', 'false');
       startBtn.disabled = true;
     } else {
       modalMain.classList.remove('locked');
       confirmOverlay.hidden = true;
+      futureInfoOverlay.hidden = true;
     }
 
     modal.hidden = false;
@@ -701,6 +708,7 @@ function initClassModal() {
   // Warning step: cancel / X → back to dashboard
   cancelBtn.addEventListener('click', closeModal);
   confirmCloseBtn.addEventListener('click', closeModal);
+  if (futureInfoOkBtn) futureInfoOkBtn.addEventListener('click', closeModal);
 
   // Attendance step: close → back to dashboard (attendance already auto-saved)
   attendanceCloseBtn.addEventListener('click', closeModalWithSummary);
